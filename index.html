@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HK Shop — 10-Minute Grocery Delivery</title>
+  <meta name="description" content="Fresh groceries delivered in 10 minutes with live map tracking, Cash on Delivery (COD), driver dispatch, and real-time inventory management." />
+  <link rel="icon" type="image/jpeg" href="assets/ic_launcher_hk.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <a href="#shop" class="brand" data-nav="shop" aria-label="HK Shop Home">
+          <img src="assets/ic_launcher_hk.jpg" alt="HK Shop logo" class="brand-logo" />
+          <div class="brand-text">
+            <span class="brand-name">HK Shop</span>
+            <span class="eta-pill" aria-label="10 minute delivery">10 MINS</span>
+          </div>
+        </a>
+        <button id="addressTriggerBtn" class="address-trigger" type="button" aria-label="Change delivery address">
+          <span class="pin-dot" aria-hidden="true"></span>
+          <span class="address-copy">
+            <span class="address-sub">Delivering to</span>
+            <span id="activeAddressLabel" class="address-main">Home • 42 Emerald Heights</span>
+          </span>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+      </div>
+
+      <nav class="main-nav" aria-label="Main sections">
+        <button type="button" class="nav-link active" data-nav="shop">Shop</button>
+        <button type="button" class="nav-link" data-nav="track">
+          Track
+          <span id="activeOrderBadge" class="nav-badge">1</span>
+        </button>
+        <button type="button" class="nav-link" data-nav="driver">Driver</button>
+        <button type="button" class="nav-link" data-nav="inventory">
+          Inventory
+          <span id="lowStockBadge" class="nav-badge danger">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle Light / Dark mode">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+        <button id="cartOpenBtn" class="cart-btn" type="button" aria-label="Open cart">
+          <span class="cart-icon" aria-hidden="true">🛍</span>
+          <span id="cartBtnLabel" class="cart-label">Cart</span>
+          <span id="cartCountBadge" class="cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- SHOP VIEW -->
+    <section id="view-shop" class="view active" aria-label="Grocery storefront">
+      <!-- Hero Banner -->
+      <div class="hero">
+        <div class="hero-content">
+          <span class="hero-eyebrow">⚡ EXPRESS DELIVERY • DARK STORE #4</span>
+          <h1>Fresh groceries<br />in 10 minutes</h1>
+          <p class="hero-subtitle">Farm produce, chilled dairy, warm bakery &amp; snacks at your door with live map tracking and Cash on Delivery (COD).</p>
+          <div class="hero-actions">
+            <button id="heroDealsBtn" type="button" class="btn btn-solar">Shop Lightning Deals</button>
+            <button id="heroTrackBtn" type="button" class="btn btn-glass">Track Order #HK-4821</button>
+          </div>
+          <div class="hero-trust">
+            <span>✓ Cash on Delivery (COD)</span>
+            <span>✓ Free delivery above ₹299</span>
+            <span>✓ Use code <strong>HK10</strong> for 10% off</span>
+          </div>
+        </div>
+        <div class="hero-media">
+          <img src="assets/img_hero_groceries.jpg" alt="Fresh organic vegetables, fruits, milk and sourdough loaf" />
+          <div class="hero-float-card">
+            <span class="float-badge">COD</span>
+            <div>
+              <strong>Pay at doorstep</strong>
+              <small>Exact cash or rider QR</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Showcase Tiles -->
+      <div class="showcase-strip" aria-label="Featured aisles">
+        <button type="button" class="showcase-card" data-category-jump="Produce">
+          <img src="assets/img_cat_produce.jpg" alt="Fresh produce" />
+          <div class="showcase-overlay">
+            <strong>Fresh Produce</strong>
+            <span>Farm picked today</span>
+          </div>
+        </button>
+        <button type="button" class="showcase-card" data-category-jump="Dairy">
+          <img src="assets/img_cat_dairy.jpg" alt="Chilled dairy" />
+          <div class="showcase-overlay">
+            <strong>Chilled Dairy</strong>
+            <span>A2 milk, eggs &amp; cheese</span>
+          </div>
+        </button>
+        <button type="button" class="showcase-card" data-category-jump="Snacks">
+          <img src="assets/img_cat_snacks.jpg" alt="Snacks and drinks" />
+          <div class="showcase-overlay">
+            <strong>Snacks &amp; Fizz</strong>
+            <span>Up to 24% off</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Lightning Deals -->
+      <section id="lightning-deals" class="section-block">
+        <div class="section-head">
+          <div>
+            <h2>⚡ Lightning Deals</h2>
+            <p class="section-sub">Fast-moving essentials with instant savings</p>
+          </div>
+        </div>
+        <div id="dealsRow" class="deals-row"></div>
+      </section>
+
+      <!-- Search + Filters + Product Grid -->
+      <section class="section-block">
+        <div class="controls-bar">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input id="searchInput" type="search" placeholder="Search milk, avocado, bread, chips..." aria-label="Search groceries" />
+          </div>
+          <div class="sort-wrap">
+            <label for="sortSelect" class="sr-only">Sort products</label>
+            <select id="sortSelect" aria-label="Sort products">
+              <option value="featured">Sort: Featured</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="discount">Highest Discount</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="categoryChips" class="chip-row" role="tablist" aria-label="Product categories"></div>
+        <div id="productGrid" class="product-grid" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <!-- TRACK ORDER VIEW -->
+    <section id="view-track" class="view" aria-label="Live order tracking">
+      <div class="page-header">
+        <div>
+          <h2>Live Order Tracking</h2>
+          <p class="section-sub">Real-time route map, ETA updates, and doorstep verification OTP</p>
+        </div>
+        <div id="orderSelectorRow" class="chip-row"></div>
+      </div>
+
+      <div id="trackContent" class="track-layout"></div>
+    </section>
+
+    <!-- DRIVER CONSOLE VIEW -->
+    <section id="view-driver" class="view" aria-label="Driver dispatch console">
+      <div class="page-header">
+        <div>
+          <h2>Driver Dispatch Console</h2>
+          <p class="section-sub">Manage pickup queue, delivery notes, and COD collection amounts</p>
+        </div>
+        <label class="duty-toggle">
+          <input id="driverOnlineToggle" type="checkbox" checked />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span id="driverStatusLabel">Online</span>
+        </label>
+      </div>
+      <div id="driverStats" class="stats-grid"></div>
+      <div id="driverOrdersList" class="stack-list"></div>
+    </section>
+
+    <!-- INVENTORY MANAGER VIEW -->
+    <section id="view-inventory" class="view" aria-label="Inventory management">
+      <div class="page-header">
+        <div>
+          <h2>Inventory Management</h2>
+          <p class="section-sub">Real-time stock levels, low-stock alerts, and SKU image uploads</p>
+        </div>
+        <div class="header-actions">
+          <button id="restockLowBtn" type="button" class="btn btn-outline">Restock All Low</button>
+          <button id="addProductBtn" type="button" class="btn btn-primary">+ Add SKU</button>
+        </div>
+      </div>
+      <div id="inventoryStats" class="stats-grid"></div>
+      <div class="controls-bar">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input id="inventorySearchInput" type="search" placeholder="Filter SKUs by name or category..." aria-label="Filter inventory" />
+        </div>
+      </div>
+      <div id="inventoryList" class="inventory-grid"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/ic_launcher_hk.jpg" alt="HK Shop" class="brand-logo sm" />
+        <div>
+          <strong>HK Shop</strong>
+          <p>10-minute neighborhood grocery delivery with Cash on Delivery (COD) and live map tracking.</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="link-btn" data-nav="shop">Storefront</button>
+        <button type="button" class="link-btn" data-nav="track">Live Tracking</button>
+        <button type="button" class="link-btn" data-nav="driver">Driver Console</button>
+        <button type="button" class="link-btn" data-nav="inventory">Inventory</button>
+      </div>
+      <p class="footer-note">Demo storefront synced via local browser storage • Sandbox payments &amp; COD enabled</p>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button type="button" class="mobile-nav-btn active" data-nav="shop"><span>🏪</span><small>Shop</small></button>
+    <button type="button" class="mobile-nav-btn" data-nav="track"><span>🗺</span><small>Track</small></button>
+    <button type="button" class="mobile-nav-btn" data-nav="driver"><span>🛵</span><small>Driver</small></button>
+    <button type="button" class="mobile-nav-btn" data-nav="inventory"><span>📦</span><small>Inventory</small></button>
+  </nav>
+
+  <!-- Cart & Checkout Slide-Over Drawer -->
+  <div id="cartDrawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Checkout and pay">
+      <div class="drawer-header">
+        <div>
+          <h2>Checkout &amp; Pay</h2>
+          <p id="drawerEtaLine" class="drawer-sub">⚡ Delivery in 10 mins to Home</p>
+        </div>
+        <button id="cartCloseBtn" type="button" class="icon-btn" aria-label="Close cart">✕</button>
+      </div>
+      <div id="cartDrawerBody" class="drawer-body"></div>
+      <div id="cartDrawerFooter" class="drawer-footer"></div>
+    </aside>
+  </div>
+
+  <!-- Address Modal -->
+  <div id="addressModalBackdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Choose delivery address">
+      <div class="modal-header">
+        <h3>Delivery Address</h3>
+        <button id="addressCloseBtn" type="button" class="icon-btn" aria-label="Close address picker">✕</button>
+      </div>
+      <div id="addressList" class="stack-list"></div>
+      <form id="newAddressForm" class="card-form">
+        <h4>Add New Address</h4>
+        <div class="form-row">
+          <input id="addrLabelInput" type="text" placeholder="Label (e.g. Home, Work)" required maxlength="20" />
+          <input id="addrNameInput" type="text" placeholder="Recipient name" required maxlength="40" />
+        </div>
+        <input id="addrStreetInput" type="text" placeholder="House / Flat, Street, Area" required maxlength="120" />
+        <input id="addrLandmarkInput" type="text" placeholder="Landmark (optional)" maxlength="80" />
+        <button type="submit" class="btn btn-primary full">Save &amp; Deliver Here</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Product Modal -->
+  <div id="productModalBackdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Edit inventory product">
+      <div class="modal-header">
+        <h3 id="productModalTitle">Add New SKU</h3>
+        <button id="productCloseBtn" type="button" class="icon-btn" aria-label="Close product editor">✕</button>
+      </div>
+      <form id="productForm" class="card-form">
+        <div class="img-preview-box">
+          <img id="prodImgPreview" src="assets/img_cat_produce.jpg" alt="Product preview" />
+        </div>
+        <div class="img-controls">
+          <label class="btn btn-outline file-btn">
+            📷 Upload Image
+            <input id="prodImageFile" type="file" accept="image/*" hidden />
+          </label>
+          <select id="prodPresetSelect" aria-label="Preset image">
+            <option value="produce">Preset: Produce</option>
+            <option value="dairy">Preset: Dairy</option>
+            <option value="snacks">Preset: Snacks</option>
+            <option value="hero">Preset: Bakery / Hero</option>
+          </select>
+        </div>
+        <input id="prodImageUrlInput" type="url" placeholder="Or paste image URL (https://...)" />
+        <div class="form-row">
+          <input id="prodNameInput" type="text" placeholder="Product name" required maxlength="60" />
+          <input id="prodUnitInput" type="text" placeholder="Unit (e.g. 500 g)" required maxlength="30" />
+        </div>
+        <div class="form-row">
+          <select id="prodCategorySelect" required>
+            <option value="Produce">Produce</option>
+            <option value="Dairy">Dairy</option>
+            <option value="Bakery">Bakery</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Staples">Staples</option>
+            <option value="Home">Home</option>
+          </select>
+          <input id="prodStockInput" type="number" min="0" placeholder="Stock qty" required />
+        </div>
+        <div class="form-row">
+          <input id="prodPriceInput" type="number" min="1" step="0.01" placeholder="Selling price (₹)" required />
+          <input id="prodMrpInput" type="number" min="1" step="0.01" placeholder="MRP (₹)" required />
+        </div>
+        <textarea id="prodDescInput" rows="2" placeholder="Short description..." maxlength="200"></textarea>
+        <div class="modal-actions">
+          <button id="productDeleteBtn" type="button" class="btn btn-danger hidden">Delete SKU</button>
+          <button type="submit" class="btn btn-primary">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
